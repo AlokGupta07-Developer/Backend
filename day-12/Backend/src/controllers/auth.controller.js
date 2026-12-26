@@ -47,7 +47,7 @@ async function loginUser(req, res) {
 
   const user = await userModel.findOne({
     $or: [{ userName }, { email }],
-  });
+  }).select("+password");
 
   if (!user) {
     return res.status(401).json({
@@ -76,7 +76,10 @@ async function loginUser(req, res) {
 
   return res.status(200).json({
     message: "User logged in successfully",
-    user,
+    user: {
+      userName: user.userName,
+      email: user.email
+    },
   });
 }
 
