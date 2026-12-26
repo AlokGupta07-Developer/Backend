@@ -17,6 +17,7 @@ async function createPostController(req, res) {
     fileName: "Test",
     folder: "insta-clone-img-post",
   });
+  
 
   //To create post and save into DB
   const post = await postModel.create({

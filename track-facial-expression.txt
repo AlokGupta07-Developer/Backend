@@ -1,0 +1,37 @@
+How we can track a users facial expression in React using Google MediaPipe face landmaker
+
+React.js mein Google MediaPipe face Landmaker use karke kisi user ke facial expression track karne ke lie hum webcam se live video capture karenge.
+
+face ke landmarks detect karenge aur un landmarks ke positions ke basis par facial movements analyze karenge.
+
+Overall Architecture:
+
+Webcam / Live Video: user ka face capture karna
+
+MediaPipe Face Landmaker:
+
+Face landmakes + Blendshapes detect karna
+
+ReactUI:
+
+Live expression display + visual dashboard
+
+Required technologies:
+
+React.js - Frontend UI
+MediaPipe Face Landmaker - face detection or landmark tracking
+WebRTC / getuserMedia() - Webcam access
+Canvas API - face landmarks draw karne ke liye
+JavaScript - expression analysis
+
+How the complete flow works:
+
+user opens the React application.
+Browser requests webcam permission.
+Webcam captures live video.
+MediaPipe detects facial landmakrs.
+face Blendshapes generate movement scores.
+Expression analyzers proccesses those scores.
+React dashboard displays the results.
+
+I follow black box program means that what function says but not know how code or logic works
