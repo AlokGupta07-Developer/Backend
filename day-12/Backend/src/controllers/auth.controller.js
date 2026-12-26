@@ -43,18 +43,57 @@ async function registerUser(req, res) {
 }
 
 async function loginUser(req, res) {
-    const { userName, email, password } = req.body
+  const { userName, email, password } = req.body;
 
-    const isUserAlreadyRegistered = await userModel.findOne(
-        {
-            $or: 
-        }
-    )
+  const user = await userModel.findOne({
+    $or: [{ userName }, { email }],
+  });
 
+  if (!user) {
+    return res.status(401).json({
+      message: "User not registered with this email or username"
+    });
+  }
+
+  const comparePassword = await bcrypt.compare(password, user.password);
+
+  if (!comparePassword) {
+    return res.status(403).json({
+      message: "Invalid Password",
+    });
+  }
+
+   const token = jsonwebtoken.sign(
+    {
+      id: user._id,
+      userName: user.userName,
+    },
+    process.env.JSON_WEB_TOKEN,
+    { expiresIn: "1d" },
+  );
+
+  res.cookie("Token", token);
+
+  return res.status(200).json({
+    message: "User logged in successfully",
+    user,
+  });
 }
 
+async function getMe(req,res) {
+
+  const user = await userModel.findById(req.user.id)
+
+  return res.status(200).json(
+    {
+      message: "user fetched successfully",
+      user
+    }
+  )
+}
 
 module.exports = {
   registerUser,
-  loginUser
+  loginUser,
+  getMe
 };
