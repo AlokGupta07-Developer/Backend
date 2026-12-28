@@ -1,6 +1,8 @@
 const userModel = require("../model/userModel");
 const bcrypt = require("bcrypt");
 const jsonwebtoken = require("jsonwebtoken");
+const blackList = require("../model/blacklist.model")
+const redis = require("../config/cache")
 
 async function registerUser(req, res) {
   const { userName, email, password } = req.body;
@@ -21,8 +23,9 @@ async function registerUser(req, res) {
   const hashPassword = await bcrypt.hash(password, 10);
 
   const user = await userModel.create({
-    userName,
-    email,
+   userName,
+   email,
+   password: hashPassword
   });
 
   const token = jsonwebtoken.sign(
@@ -34,7 +37,7 @@ async function registerUser(req, res) {
     { expiresIn: "1d" },
   );
 
-  res.cookie("Token", token);
+  res.cookie("token", token);
 
   return res.status(201).json({
     message: "user registered successfully",
@@ -47,7 +50,7 @@ async function loginUser(req, res) {
 
   const user = await userModel.findOne({
     $or: [{ userName }, { email }],
-  }).select("+password");
+  }).select("+password")
 
   if (!user) {
     return res.status(401).json({
@@ -72,7 +75,7 @@ async function loginUser(req, res) {
     { expiresIn: "1d" },
   );
 
-  res.cookie("Token", token);
+  res.cookie("token", token);
 
   return res.status(200).json({
     message: "User logged in successfully",
@@ -95,8 +98,28 @@ async function getMe(req,res) {
   )
 }
 
+async function logout(req, res) {
+
+    const token = req.cookies.token;
+
+    if (!token) {
+        return res.status(401).json({
+            message: "Token not found"
+        });
+    }
+
+   await redis.set(token, Date.now.toString(), "EX", 60 * 60)   //Backend clear token through redis database
+
+    res.clearCookie("token");  //Frontend clear Token
+
+    return res.status(200).json({
+        message: "Logout successfully"
+    });
+}
+
 module.exports = {
   registerUser,
   loginUser,
-  getMe
+  getMe,
+  logout
 };

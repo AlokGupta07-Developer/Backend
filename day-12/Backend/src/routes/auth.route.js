@@ -7,5 +7,5 @@ const authRouter = Router()
 authRouter.post("/register", authController.registerUser)
 authRouter.post("/login", authController.loginUser)
 authRouter.get("/get-me", authMiddleware.authUser, authController.getMe)
-
+authRouter.get("/logout", authController.logout)
 module.exports = authRouter
